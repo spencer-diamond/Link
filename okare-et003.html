@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Redirecting...</title>
+</head>
+<body>
+<div style="text-align: center; margin-top: 50px; font-family: sans-serif; color: #666;">
+  <p>Loading, please wait...</p>
+</div>
+
+<script type="text/javascript">
+  // ==================== Configuration ====================
+  // Target Product ASIN
+  var ASIN = "B09Q8F12XD"; 
+
+  // Keyword list with weight (Higher weight = Higher probability)
+  var keywords = [
+    { word: "電動歯ブラシ",           weight: 3 },  // Main category keyword
+    { word: "エペイオス 電動歯ブラシ", weight: 2 },  // Branded keyword
+    { word: "歯ブラシ 電動",           weight: 1 }   // Long-tail keyword
+  ];
+
+  // Random delay range (milliseconds) to simulate human behavior
+  var delayMin = 300;
+  var delayMax = 1200;
+  // ==================== End Configuration ====================
+
+  /**
+   * Weighted random selection algorithm
+   */
+  function weightedRandom(items) {
+    var total = items.reduce(function(sum, item) { return sum + item.weight; }, 0);
+    var rand = Math.random() * total;
+    var cumulative = 0;
+    for (var i = 0; i < items.length; i++) {
+      cumulative += items[i].weight;
+      if (rand < cumulative) return items[i].word;
+    }
+    return items[items.length - 1].word;
+  }
+
+  /**
+   * Build Amazon Search URL
+   * Minimalist structure: /s?k=KEYWORD&rh=p_78:ASIN
+   */
+  function buildUrl(keyword, asin) {
+    return "https://www.amazon.co.jp/s?k="
+      + encodeURIComponent(keyword)
+      + "&rh=p_78%3A" + asin; 
+  }
+
+  // Execute random delay before redirection
+  var delay = Math.floor(Math.random() * (delayMax - delayMin + 1)) + delayMin;
+  
+  setTimeout(function() {
+    try {
+      var selectedKeyword = weightedRandom(keywords);
+      var url = buildUrl(selectedKeyword, ASIN);
+      // Use replace() to avoid back-button loops
+      window.location.replace(url); 
+    } catch (e) {
+      // Fallback: Redirect to basic search if script fails
+      window.location.href = "https://www.amazon.co.jp/s?k=" + encodeURIComponent(keywords[0].word);
+    }
+  }, delay);
+</script>
+</body>
+</html>
